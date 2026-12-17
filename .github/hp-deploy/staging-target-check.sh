@@ -50,8 +50,7 @@ if [[ "$phase" == installed ]]; then
     [[ "$expected_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "$header_sha" =~ ^[a-f0-9]{64}$ && "$policy_sha" =~ ^[a-f0-9]{64}$ ]] || exit 2
     printf '%s  %s\n' "$header_sha" "$plugin/hp-gmc-manager.php" "$policy_sha" "$plugin/includes/Services/MerchantReturnPolicySchemaService.php" | sha256sum --check --strict
     grep -Fqx " * Version: $expected_version" "$plugin/hp-gmc-manager.php"
-    # Preserve the existing required object-cache effect, at the validated root.
-    # Failures propagate; no global page-cache/OPcache reset is introduced.
-    wp --path="$root" --skip-plugins --skip-themes cache flush
-    echo 'GMC selected installed bytes and required object-cache clear verified'
+    # No whole object-cache flush: emptying Redis made the site boot cold and
+    # ran production out of memory (Inspector #866, 2026-12-17).
+    echo 'GMC selected installed bytes verified'
 fi

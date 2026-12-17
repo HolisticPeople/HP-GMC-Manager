@@ -78,7 +78,7 @@ print(pathlib.Path(sys.argv[-1]).resolve(strict=True))
         if expected_calls is not None:
             assert len(calls) == expected_calls, (name, calls)
         flushes = sum(call[-2:] == ['cache', 'flush'] for call in calls)
-        assert flushes == (1 if phase == 'installed' and name in ['installed', 'cache-failure'] else 0), name
+        assert flushes == 0, name  # #866: the guard never empties the whole object cache
         results.append(name)
 
     run('staging', expected_ok=True, expected_calls=1)
@@ -102,8 +102,8 @@ print(pathlib.Path(sys.argv[-1]).resolve(strict=True))
     ]:
         run(name, changes=delta, expected_calls=1)
     run('explicit-dry-run', changes={'mode': 'dry_run'}, expected_ok=True, expected_calls=1)
-    run('installed', phase='installed', expected_ok=True, expected_calls=2)
+    run('installed', phase='installed', expected_ok=True, expected_calls=1)
     run('changed-installed-policy', phase='installed', candidate_sha='0' * 64, expected_calls=1)
-    run('cache-failure', phase='installed', cache_exit=17, expected_calls=2)
+    run('cache-flush-never-called', phase='installed', cache_exit=17, expected_ok=True, expected_calls=1)
     print(json.dumps({'result': 'PASS', 'cases': results,
                       'scope': 'Actual shell guard, disconnected collaborators; no SSH/site/provider operations'}))
