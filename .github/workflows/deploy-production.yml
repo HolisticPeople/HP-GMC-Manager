@@ -56,8 +56,3 @@ jobs:
         run: |
           ssh -p "${KINSTAPROD_PORT:-22}" "${KINSTAPROD_USER}@${KINSTAPROD_HOST}" \
             "cd ${REMOTE_PATH} && composer install --no-dev --optimize-autoloader --no-interaction"
-
-      - name: Clear WordPress cache
-        run: |
-          ssh -p "${KINSTAPROD_PORT:-22}" "${KINSTAPROD_USER}@${KINSTAPROD_HOST}" \
-            "cd ${KINSTAPROD_PLUGINS_BASE%/plugins}/ && wp cache flush 2>/dev/null || echo 'Cache flush skipped'"
